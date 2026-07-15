@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Links Page Builder</title>
+<style>
+  :root {
+    --font: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    --accent: #16c60c;
+    --bg: #0c0d0f;
+    --panel: #16181c;
+    --panel-2: #1c1f24;
+    --border: rgba(255,255,255,0.10);
+    --text: #f2f4f7;
+    --dim: #a7adb7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+  header.top {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    padding: 16px 22px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: rgba(12,13,15,0.9); backdrop-filter: blur(10px); z-index: 20;
+  }
+  header.top h1 { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+  header.top .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  header.top .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  button.btn {
+    font-family: var(--font); font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    border-radius: 11px; padding: 10px 16px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); transition: transform .12s ease, background .15s ease;
+  }
+  button.btn:hover { transform: translateY(-1px); background: #23272e; }
+  button.btn.primary { background: linear-gradient(180deg, #4ff03a, var(--accent)); color: #06210a; border: none; }
+  button.btn.small { padding: 6px 11px; font-size: 0.8rem; border-radius: 9px; }
+  button.btn.danger { color: #ff8080; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 0; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .preview-col { position: static; height: 70vh; } }
+
+  .form-col { padding: 22px; max-width: 720px; }
+  .preview-col { position: sticky; top: 65px; height: calc(100vh - 65px); border-left: 1px solid var(--border); background: #060708; display: flex; flex-direction: column; }
+  .preview-col .pv-head { padding: 10px 16px; font-size: 0.78rem; color: var(--dim); border-bottom: 1px solid var(--border); display:flex; justify-content: space-between; align-items:center;}
+  iframe#pv { flex: 1; width: 100%; border: 0; background: #0c0d0f; }
+
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+  .card h2 { font-size: 0.95rem; font-weight: 800; margin-bottom: 14px; letter-spacing: .3px; display:flex; align-items:center; gap:8px; }
+  .card h2 .n { width: 22px; height: 22px; border-radius: 7px; background: var(--panel-2); display: grid; place-items: center; font-size: .78rem; color: var(--accent); }
+
+  label { display: block; font-size: 0.8rem; color: var(--dim); margin: 12px 0 5px; font-weight: 600; }
+  input[type=text], input[type=url], textarea, select {
+    width: 100%; font-family: var(--font); font-size: 0.92rem;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row3 { display: grid; grid-template-columns: 130px 1fr 1fr; gap: 10px; align-items: end; }
+  @media (max-width: 560px){ .row, .row3 { grid-template-columns: 1fr; } }
+
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+  .swatch { width: 26px; height: 26px; border-radius: 7px; cursor: pointer; border: 2px solid transparent; }
+  .swatch.active { border-color: #fff; }
+  input[type=color] { width: 44px; height: 30px; border: none; background: none; cursor: pointer; padding: 0; }
+
+  .thumb { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border); background: var(--panel-2); }
+  .imgrow { display: flex; gap: 12px; align-items: center; }
+
+  .link-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: var(--panel-2); }
+  .link-item .row3 { margin-bottom: 8px; }
+  .section-block { border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .section-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .section-head input { flex: 1; }
+  .muted { font-size: 0.76rem; color: var(--dim); margin-top: 6px; line-height: 1.5; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #06210a; font-weight: 800; padding: 12px 20px; border-radius: 12px; opacity: 0; transition: opacity .25s ease; pointer-events: none; z-index: 100; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <header class="top">
+    <h1><span class="dot"></span> Links Page Builder</h1>
+    <div class="actions">
+      <button class="btn small" id="loadExample" type="button">Load demo</button>
+      <button class="btn small" id="exportJson" type="button">Save config (.json)</button>
+      <button class="btn small" id="importJson" type="button">Load config</button>
+      <button class="btn primary" id="download" type="button">⬇ Download my page</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="form-col">
+
+      <div class="card">
+        <h2><span class="n">1</span> Theme</h2>
+        <label>Accent color</label>
+        <div class="swatches" id="swatches">
+          <input type="color" id="accent" value="#16c60c" />
+        </div>
+        <div class="muted">Pick your brand color. It drives the banner, buttons and highlights.</div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">2</span> Profile</h2>
+        <label>Name</label>
+        <input type="text" id="name" placeholder="Your Name" />
+        <div class="row">
+          <div>
+            <label>Badge (small pill, optional)</label>
+            <input type="text" id="badge" placeholder="e.g. Creator" />
+          </div>
+          <div>
+            <label>Handle (optional)</label>
+            <input type="text" id="handle" placeholder="@yourhandle" />
+          </div>
+        </div>
+        <label>Tagline / bio</label>
+        <textarea id="tagline" placeholder="A short line about you."></textarea>
+
+        <label>Profile picture</label>
+        <div class="imgrow">
+          <img class="thumb" id="avatarThumb" alt="" />
+          <div>
+            <input type="file" id="avatarFile" accept="image/*" />
+            <button class="btn small danger" id="avatarClear" type="button">Clear</button>
+          </div>
+        </div>
+
+        <label>Header banner image (optional)</label>
+        <div class="imgrow">
+          <img class="thumb" id="headerThumb" alt="" />
+          <div>
+            <input type="file" id="headerFile" accept="image/*" />
+            <button class="btn small danger" id="headerClear" type="button">Clear</button>
+          </div>
+        </div>
+        <div class="muted">Leave the banner empty to use an auto gradient made from your accent color.</div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">3</span> Featured (optional)</h2>
+        <label>Title</label>
+        <input type="text" id="fTitle" placeholder="e.g. Latest release" />
+        <label>Text</label>
+        <input type="text" id="fText" placeholder="Short description" />
+        <label>Link URL</label>
+        <input type="url" id="fUrl" placeholder="https://..." />
+      </div>
+
+      <div class="card">
+        <h2><span class="n">4</span> Tabs &amp; links</h2>
+        <div id="sections"></div>
+        <button class="btn small" id="addSection" type="button">+ Add tab</button>
+        <div class="muted">Each tab becomes a button at the bottom of your page. Links with no URL are hidden.</div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">5</span> Footer</h2>
+        <label>Footer text (optional)</label>
+        <input type="text" id="footer" placeholder="© Your Name 2026" />
+        <label>Disclaimer (optional)</label>
+        <input type="text" id="disclaimer" placeholder="Personal page — not affiliated with any brand." />
+      </div>
+
+    </div>
+
+    <div class="preview-col">
+      <div class="pv-head"><span>Live preview</span><button class="btn small" id="refresh" type="button">↻ Refresh</button></div>
+      <iframe id="pv" title="preview"></iframe>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <input type="file" id="jsonFile" accept="application/json" style="display:none" />
+
+<script>
+const ICON_TYPES = ["website","email","phone","twitter","instagram","linkedin","github","youtube","discord","whatsapp","telegram","tiktok","twitch","spotify","gear","gamepad"];
+const PRESETS = ["#16c60c","#107c10","#0a84ff","#5b5bff","#e1447d","#ff7a00","#a970ff","#ff3b30","#00b4a0"];
+
+let TEMPLATE = "";
+let state = defaultState();
+
+function defaultState(){
+  return {
+    accent: "#16c60c",
+    name: "Your Name",
+    badge: "",
+    handle: "",
+    tagline: "A short line about you goes here.",
+    avatar: "",
+    header: "",
+    featured: { title: "", text: "", url: "" },
+    footer: "",
+    disclaimer: "",
+    sections: [
+      { title: "Connect", links: [ { type: "website", title: "My Website", subtitle: "", url: "" } ] }
+    ]
+  };
+}
+
+function demoState(){
+  return {
+    accent: "#16c60c",
+    name: "Déron Mann",
+    badge: "ID@XBOX",
+    handle: "",
+    tagline: "ID@XBOX • Building & championing indie games.",
+    avatar: "",
+    header: "",
+    featured: { title: "Indie Selects", text: "This month's featured indie games.", url: "https://www.xbox.com/" },
+    footer: "",
+    disclaimer: "Personal page — not an official Xbox property.",
+    sections: [
+      { title: "Connect", links: [
+        { type: "twitter",  title: "X / Twitter",  subtitle: "@yourhandle", url: "https://twitter.com/" },
+        { type: "linkedin", title: "LinkedIn",     subtitle: "Connect with me", url: "https://linkedin.com/" },
+        { type: "discord",  title: "Discord",      subtitle: "Join the server", url: "https://discord.com/" }
+      ]},
+      { title: "Learn", links: [
+        { type: "gamepad", title: "Pitch to ID@XBOX", subtitle: "Get greenlit", url: "https://www.xbox.com/en-US/developers/id" }
+      ]},
+      { title: "Follow", links: [
+        { type: "gear",    title: "Gears of War: E-Day", subtitle: "Emergence begins 2026", url: "https://www.gearsofwar.com/" },
+        { type: "youtube", title: "YouTube",  subtitle: "Latest videos", url: "https://youtube.com/" }
+      ]}
+    ]
+  };
+}
+
+// ---------- image handling ----------
+function fileToResizedDataURL(file, maxDim, cb){
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      if (Math.max(width, height) > maxDim) {
+        const s = maxDim / Math.max(width, height);
+        width = Math.round(width * s); height = Math.round(height * s);
+      }
+      const cv = document.createElement('canvas');
+      cv.width = width; cv.height = height;
+      cv.getContext('2d').drawImage(img, 0, 0, width, height);
+      cb(cv.toDataURL('image/jpeg', 0.85));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ---------- form <-> state ----------
+function pull(){
+  state.accent = val('accent');
+  state.name = val('name');
+  state.badge = val('badge');
+  state.handle = val('handle');
+  state.tagline = val('tagline');
+  state.featured = { title: val('fTitle'), text: val('fText'), url: val('fUrl') };
+  state.footer = val('footer');
+  state.disclaimer = val('disclaimer');
+}
+function val(id){ return document.getElementById(id).value; }
+function set(id, v){ document.getElementById(id).value = v || ''; }
+
+function pushToForm(){
+  set('accent', state.accent);
+  set('name', state.name); set('badge', state.badge); set('handle', state.handle); set('tagline', state.tagline);
+  set('fTitle', state.featured.title); set('fText', state.featured.text); set('fUrl', state.featured.url);
+  set('footer', state.footer); set('disclaimer', state.disclaimer);
+  document.getElementById('avatarThumb').src = state.avatar || '';
+  document.getElementById('headerThumb').src = state.header || '';
+  renderSwatches();
+  renderSections();
+}
+
+// ---------- sections UI ----------
+function renderSections(){
+  const wrap = document.getElementById('sections');
+  wrap.innerHTML = '';
+  state.sections.forEach((sec, si) => {
+    const block = document.createElement('div');
+    block.className = 'section-block';
+
+    const head = document.createElement('div');
+    head.className = 'section-head';
+    const tInput = document.createElement('input');
+    tInput.type = 'text'; tInput.value = sec.title; tInput.placeholder = 'Tab name';
+    tInput.addEventListener('input', () => { sec.title = tInput.value; schedule(); });
+    const del = document.createElement('button');
+    del.className = 'btn small danger'; del.type = 'button'; del.textContent = 'Remove tab';
+    del.addEventListener('click', () => { state.sections.splice(si,1); renderSections(); schedule(); });
+    head.append(tInput, del);
+    block.appendChild(head);
+
+    (sec.links||[]).forEach((lnk, li) => {
+      block.appendChild(linkRow(sec, lnk, li));
+    });
+
+    const add = document.createElement('button');
+    add.className = 'btn small'; add.type = 'button'; add.textContent = '+ Add link';
+    add.addEventListener('click', () => { sec.links.push({ type:'website', title:'', subtitle:'', url:'' }); renderSections(); schedule(); });
+    block.appendChild(add);
+
+    wrap.appendChild(block);
+  });
+}
+
+function linkRow(sec, lnk, li){
+  const item = document.createElement('div');
+  item.className = 'link-item';
+
+  const r = document.createElement('div');
+  r.className = 'row3';
+
+  const sel = document.createElement('select');
+  ICON_TYPES.forEach(t => { const o = document.createElement('option'); o.value=t; o.textContent=t; if(t===lnk.type)o.selected=true; sel.appendChild(o); });
+  sel.addEventListener('change', () => { lnk.type = sel.value; schedule(); });
+
+  const title = document.createElement('input');
+  title.type='text'; title.placeholder='Title'; title.value=lnk.title||'';
+  title.addEventListener('input', () => { lnk.title = title.value; schedule(); });
+
+  const sub = document.createElement('input');
+  sub.type='text'; sub.placeholder='Subtitle'; sub.value=lnk.subtitle||'';
+  sub.addEventListener('input', () => { lnk.subtitle = sub.value; schedule(); });
+
+  r.append(sel, title, sub);
+
+  const r2 = document.createElement('div');
+  r2.style.display='flex'; r2.style.gap='10px'; r2.style.alignItems='center';
+  const url = document.createElement('input');
+  url.type='url'; url.placeholder='https://...'; url.value=lnk.url||''; url.style.flex='1';
+  url.addEventListener('input', () => { lnk.url = url.value; schedule(); });
+  const rm = document.createElement('button');
+  rm.className='btn small danger'; rm.type='button'; rm.textContent='✕';
+  rm.addEventListener('click', () => { sec.links.splice(li,1); renderSections(); schedule(); });
+  r2.append(url, rm);
+
+  item.append(r, r2);
+  return item;
+}
+
+function renderSwatches(){
+  const box = document.getElementById('swatches');
+  box.querySelectorAll('.swatch').forEach(s => s.remove());
+  PRESETS.forEach(col => {
+    const s = document.createElement('div');
+    s.className = 'swatch' + (col.toLowerCase()===state.accent.toLowerCase() ? ' active' : '');
+    s.style.background = col;
+    s.addEventListener('click', () => { state.accent = col; set('accent', col); renderSwatches(); schedule(); });
+    box.appendChild(s);
+  });
+}
+
+// ---------- build output ----------
+function buildConfigLiteral(){
+  pull();
+  const cfg = {
+    name: state.name, badge: state.badge, handle: state.handle, tagline: state.tagline,
+    accent: state.accent, avatar: state.avatar, header: state.header,
+    featured: state.featured, footer: state.footer, disclaimer: state.disclaimer,
+    sections: state.sections.map((s,i) => ({ id: 'tab'+i, title: s.title, links: (s.links||[]).map(l => ({ type:l.type, title:l.title, subtitle:l.subtitle, url:l.url })) }))
+  };
+  return 'const CONFIG = ' + JSON.stringify(cfg, null, 2) + ';';
+}
+function buildHTML(){
+  const literal = buildConfigLiteral();
+  return TEMPLATE.replace(/\/\*CONFIG_START\*\/[\s\S]*?\/\*CONFIG_END\*\//,
+    '/*CONFIG_START*/\n' + literal + '\n/*CONFIG_END*/');
+}
+
+let t;
+function schedule(){ clearTimeout(t); t = setTimeout(renderPreview, 250); }
+function renderPreview(){
+  if (!TEMPLATE) return;
+  document.getElementById('pv').srcdoc = buildHTML();
+}
+
+function download(){
+  const blob = new Blob([buildHTML()], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'index.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  toast('Downloaded index.html — upload it to GitHub Pages!');
+}
+
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 2600);
+}
+
+// ---------- wire up ----------
+['name','badge','handle','tagline','fTitle','fText','fUrl','footer','disclaimer'].forEach(id => {
+  document.getElementById(id).addEventListener('input', schedule);
+});
+document.getElementById('accent').addEventListener('input', () => { state.accent = val('accent'); renderSwatches(); schedule(); });
+
+document.getElementById('avatarFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  fileToResizedDataURL(f, 400, d => { state.avatar = d; document.getElementById('avatarThumb').src = d; schedule(); });
+});
+document.getElementById('avatarClear').addEventListener('click', () => { state.avatar=''; document.getElementById('avatarThumb').src=''; document.getElementById('avatarFile').value=''; schedule(); });
+document.getElementById('headerFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  fileToResizedDataURL(f, 1000, d => { state.header = d; document.getElementById('headerThumb').src = d; schedule(); });
+});
+document.getElementById('headerClear').addEventListener('click', () => { state.header=''; document.getElementById('headerThumb').src=''; document.getElementById('headerFile').value=''; schedule(); });
+
+document.getElementById('addSection').addEventListener('click', () => { state.sections.push({ title:'New tab', links:[{type:'website',title:'',subtitle:'',url:''}] }); renderSections(); schedule(); });
+document.getElementById('download').addEventListener('click', download);
+document.getElementById('refresh').addEventListener('click', renderPreview);
+document.getElementById('loadExample').addEventListener('click', () => { state = demoState(); pushToForm(); schedule(); });
+
+document.getElementById('exportJson').addEventListener('click', () => {
+  pull();
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='links-config.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500);
+});
+document.getElementById('importJson').addEventListener('click', () => document.getElementById('jsonFile').click());
+document.getElementById('jsonFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => { try { state = Object.assign(defaultState(), JSON.parse(ev.target.result)); pushToForm(); schedule(); toast('Config loaded'); } catch(err){ toast('Invalid JSON'); } };
+  r.readAsText(f);
+});
+
+// load template then boot
+fetch('template.html').then(r => r.text()).then(txt => {
+  TEMPLATE = txt;
+  pushToForm();
+  renderPreview();
+}).catch(() => { toast('Could not load template.html — run from a web server.'); });
+</script>
+</body>
+</html>
